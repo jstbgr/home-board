@@ -126,16 +126,16 @@ async function loadQ(){try{const a=await(await fetch("https://api.p2pquake.net/v
 const testQ=()=>{const n=new Date(),f=`${n.getFullYear()}/${p2(n.getMonth()+1)}/${p2(n.getDate())} ${p2(n.getHours())}:${p2(n.getMinutes())}:00`;
  showQ({earthquake:{time:f,maxScale:50,hypocenter:{name:"テスト(能登半島)",magnitude:6.1}}})};
 /* ===== 時計・夜間・表示切替 ===== */
-let lastD=-1,force=false,vi=0;const V=["all","cal","sch","wx"];
+let lastD=-1,force=null,vi=0;const V=["all","cal","sch","wx"];
 function tick(){const n=new Date(),h=n.getHours(),[a,b]=C.night;
  $("#time").textContent=p2(h)+":"+p2(n.getMinutes());$("#date").textContent=`${n.getMonth()+1}月${n.getDate()}日 (${W[n.getDay()]})`;
- document.body.classList.toggle("night",(a>b?h>=a||h<b:h>=a&&h<b)||force);
+ document.body.classList.toggle("night",force!==null?force:(a>b?h>=a||h<b:h>=a&&h<b));
  if(n.getDate()!==lastD){lastD=n.getDate();drawSch();drawCal();drawGb()}}
 function go(){document.body.dataset.view=V[vi]}
 addEventListener("keydown",e=>{const k=e.key;
  if(k>="1"&&k<="4")vi=k-1;else if(k=="ArrowRight")vi=(vi+1)%4;else if(k=="ArrowLeft")vi=(vi+3)%4;
- else if(/^n$/i.test(k))force=!force;else if(/^q$/i.test(k))testQ();else if(k=="Escape")$("#qo").classList.remove("on");else return;go();tick()});
-addEventListener("click",()=>{vi=(vi+1)%4;go()});
+ else if(/^n$/i.test(k))force=!document.body.classList.contains("night");else if(/^q$/i.test(k))testQ();else if(k=="Escape")$("#qo").classList.remove("on");else return;go();tick()});
+addEventListener("click",()=>{if(document.body.classList.contains("night")){force=false;tick();return}vi=(vi+1)%4;go()});
 /* ===== 起動 ===== */
 $("#nws").textContent=C.news.join("　　◆　　");
 tick();setInterval(tick,1e4);
