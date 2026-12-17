@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Board</title>
+<style>
+:root{--bg:#0f1720;--line:#2a3a4a;--tx:#ebe6d9;--dim:#8fa0b0;--acc:#f0b43c;--sat:#6fb1ff;--sun:#ff7a7a;--safe:1.2rem}
+*{box-sizing:border-box;margin:0}
+html{font-size:min(1vw,1.7778vh)}
+body{background:var(--bg);color:var(--tx);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;height:100vh;overflow:hidden;padding:var(--safe)}
+u,s{text-decoration:none}i,em{font-style:normal}
+#app{height:100%;display:flex;flex-direction:column;gap:.8rem}
+header{display:flex;align-items:baseline;gap:2rem}
+#time{font-size:5rem;font-weight:700;line-height:1}
+#date{font-size:2.3rem;color:var(--dim)}
+.fx{margin-left:auto;text-align:right;font-size:1.3rem;color:var(--dim)}
+.fx b{display:block;font-size:2.4rem;color:var(--tx)}
+main{flex:1;min-height:0;display:flex}
+main>section{padding:0 1.3rem;border-left:1px solid var(--line);min-height:0;overflow:hidden}
+main>section:first-child{border:0;padding-left:0}
+.left{flex:0 0 26%}.mid{flex:1;display:flex;flex-direction:column;gap:.8rem}.right{flex:0 0 27%}
+h2{font-size:1.2rem;font-weight:400;color:var(--dim);margin-bottom:.4rem}
+.dh{font-size:1.6rem;color:var(--acc);margin:.5rem 0 .3rem}
+.ev{display:flex;gap:.8rem;font-size:1.45rem;padding:.3rem 0 .3rem .7rem;border-left:.3rem solid var(--acc)}
+.ev time{color:var(--dim);min-width:4rem}.none{font-size:1.2rem;color:var(--dim)}
+.x{display:none}
+.big{flex:1 1 62%;min-height:0;display:flex;flex-direction:column}
+.minis{flex:0 0 34%;display:flex;gap:1.5rem;min-height:0}
+.mini{flex:1;display:flex;flex-direction:column;min-height:0}
+.mh{font-size:1.4rem;margin-bottom:.3rem}.big .mh{font-size:2rem}.mh span{color:var(--dim);font-size:1.2rem}
+.g{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;gap:0 .2rem;min-height:0}
+.g i{font-size:1rem;color:var(--dim);grid-row:1;height:1.4rem}
+.g u{display:block;overflow:hidden;border-top:1px solid var(--line);padding:.1rem .25rem;position:relative}
+.g s{display:inline-block;min-width:1.6rem;text-align:center;font-size:1.1rem;border-radius:1rem}
+.big .g s{font-size:1.3rem}
+.td s{background:var(--acc);color:#111;font-weight:700}
+.w0{color:var(--sun)}.w6{color:var(--sat)}
+.g em{display:block;font-size:.85rem;color:var(--tx);border-left:.2rem solid;padding-left:.25rem;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g b{position:absolute;right:.3rem;bottom:.3rem;width:.45rem;height:.45rem;border-radius:50%;background:var(--acc)}
+.wcs{display:flex;gap:1rem}
+.wc{flex:1;text-align:center}.wl{font-size:1.3rem;color:var(--dim)}.wi{font-size:3.6rem;line-height:1.2}
+.wt{font-size:1.5rem}.wt b{font-size:2.2rem}.wp{font-size:1.1rem;color:var(--dim)}
+.wr{display:flex;justify-content:space-between;font-size:1.25rem;padding:.25rem 0;border-top:1px solid var(--line)}
+.gb{margin-top:1rem;font-size:1.5rem}.gb p{padding:.25rem 0;border-top:1px solid var(--line)}.gb span{color:var(--dim);display:inline-block;min-width:3.5rem}
+footer{display:flex;gap:2rem;align-items:center;height:3rem;border-top:1px solid var(--line);font-size:1.4rem}
+#qbar{flex:0 0 auto;color:var(--dim)}#nw{flex:1;overflow:hidden;white-space:nowrap}
+#nw span{display:inline-block;padding-left:100%;animation:mq 60s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+[data-view=cal] .left,[data-view=cal] .right,[data-view=sch] .mid,[data-view=sch] .right,[data-view=wx] .left,[data-view=wx] .mid{display:none}
+[data-view=sch] .left{flex:1;columns:2}[data-view=sch] .x{display:block}[data-view=wx] .right{flex:1}
+#nt{display:none;position:fixed;inset:0;background:#000;z-index:50}.night #nt{display:block}
+#qo{display:none;position:fixed;inset:0;background:#9b1118;z-index:99;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#qo.on{display:flex}#qo div{font-size:4rem}#qo b{font-size:14rem;line-height:1.1}#qo p{font-size:3rem}
+</style></head>
+<body data-view="all">
+<div id="app">
+<header><div id="time"></div><div id="date"></div><div class="fx"><span id="fxd"></span><b id="fxv">--</b></div></header>
+<main>
+<section class="left"><h2>予定</h2><div id="sch"></div></section>
+<section class="mid"><div class="big" id="m0"></div><div class="minis"><div class="mini" id="m1"></div><div class="mini" id="m2"></div></div></section>
+<section class="right"><h2 id="wh">天気</h2><div id="wx"></div><div class="gb" id="gb"></div></section>
+</main>
+<footer><div id="qbar">地震情報を取得中</div><div id="nw"><span id="nws"></span></div></footer>
+</div>
+<div id="nt"></div>
+<div id="qo"><div>地震情報</div><b id="qs"></b><p id="qt"></p></div>
+<script>
+/* ===== 設定 ===== */
+const C={lat:35.6812,lon:139.7671,place:"東京",
+ gas:new URLSearchParams(location.search).get("gas")||"", // GAS URLは公開ファイルに書かず、ページURLの末尾 ?gas=... で渡す
+ quakeMin:40,                 // この震度以上で全画面警告(40=震度4,45=5弱,50=5強)
+ night:[23,6],                // この時間帯は黒画面(23時〜6時)
+ colors:{"家族":"#5fd0b0"},    // カレンダー名ごとの色
+ garbage:[{dow:1,name:"燃やすごみ"},{dow:4,name:"燃やすごみ"},{dow:3,nth:[2,4],name:"燃えないごみ"},{dow:2,nth:[1,3],name:"びん・缶"},{dow:5,name:"プラ容器"}],
+ news:["【ダミー】ニュース速報はGAS経由のRSSで差し替え予定","【ダミー】ここに最新ニュースの見出しが流れます"]};
+/* ===== ユーティリティ ===== */
+const $=s=>document.querySelector(s),W="日月火水木金土",p2=n=>String(n).padStart(2,"0");
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const same=(a,b)=>a.toDateString()===b.toDateString();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const col=c=>C.colors[c]||"#f0b43c";
+/* ===== カレンダー ===== */
+let EV=[];
+function dummy(){const t=new Date(),e=(o,h,m,ti,c,all)=>({s:new Date(t.getFullYear(),t.getMonth(),t.getDate()+o,h,m),t:ti,c,all});
+ return[e(0,0,0,"年賀状の投函","家族",1),e(0,9,30,"定例ミーティング","私"),e(0,19,0,"ジム","私"),e(1,14,0,"歯科検診","家族"),e(1,18,30,"実家で夕食","家族"),e(3,0,0,"出張(大阪)","私",1),e(6,10,0,"粗大ごみ回収","家族"),e(11,13,0,"大掃除","家族"),e(15,19,0,"忘年会","私"),e(20,0,0,"帰省","家族",1),e(33,11,0,"新年会","私")]}
+async function loadEv(){let r=null;
+ if(C.gas)try{r=(await(await fetch(C.gas)).json()).map(x=>({s:new Date(x.start),t:x.title,c:x.cal,all:x.allDay}))}catch(_){}
+ EV=r||dummy();drawSch();drawCal()}
+const evOn=d=>EV.filter(x=>same(x.s,d)).sort((a,b)=>(!!b.all-!!a.all)||a.s-b.s);
+function drawSch(){const n=new Date();let h="";
+ for(let o=0;o<7;o++){const d=addD(n,o),ev=evOn(d);
+  h+=`<div class="${o>1?"x":""}"><div class="dh">${["今日","明日"][o]||""} ${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]})</div>`+
+  (ev.map(x=>`<div class="ev" style="border-color:${col(x.c)}"><time>${x.all?"終日":p2(x.s.getHours())+":"+p2(x.s.getMinutes())}</time>${esc(x.t)}</div>`).join("")||'<div class="none">予定なし</div>')+"</div>"}
+ $("#sch").innerHTML=h}
+function month(y,m,big){const f=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),td=new Date();
+ let h=`<div class="mh">${m+1}月 <span>${y}</span></div><div class="g">`;
+ [...W].forEach((w,i)=>h+=`<i class="w${i}">${w}</i>`);
+ for(let i=0;i<f.getDay();i++)h+="<u></u>";
+ for(let d=1;d<=n;d++){const dt=new Date(y,m,d),ev=evOn(dt);
+  h+=`<u class="w${dt.getDay()}${same(dt,td)?" td":""}"><s>${d}</s>`+(big?ev.slice(0,2).map(x=>`<em style="border-color:${col(x.c)}">${esc(x.t)}</em>`).join(""):ev.length?"<b></b>":"")+"</u>"}
+ return h+"</div>"}
+function drawCal(){const n=new Date();[0,1,2].forEach(i=>{const d=new Date(n.getFullYear(),n.getMonth()+i,1);$("#m"+i).innerHTML=month(d.getFullYear(),d.getMonth(),i==0)})}
+/* ===== 天気(Open-Meteo) ===== */
+const WC=c=>c==0?"☀️":c<3?"🌤️":c==3?"☁️":c<50?"🌫️":c<68?"🌧️":c<78?"❄️":c<86?"🌦️":"⛈️";
+function fakeWx(){const t=new Date(),a=[...Array(7).keys()];const f=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+ return{dummy:1,current:{temperature_2m:8},daily:{time:a.map(i=>f(addD(t,i))),weather_code:[0,2,3,61,1,0,71],temperature_2m_max:[12,11,10,9,12,13,6],temperature_2m_min:[3,4,5,5,2,2,0],precipitation_probability_max:[0,10,30,80,10,0,60]}}}
+async function loadWx(){let d;
+ try{d=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${C.lat}&longitude=${C.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7`)).json();if(!d.daily)throw 0}catch(_){d=fakeWx()}
+ const D=d.daily,r=i=>Math.round(D.temperature_2m_max[i]);
+ const card=(i,l)=>`<div class="wc"><div class="wl">${l}</div><div class="wi">${WC(D.weather_code[i])}</div><div class="wt"><b>${r(i)}°</b> / ${Math.round(D.temperature_2m_min[i])}°</div><div class="wp">降水 ${D.precipitation_probability_max[i]}%</div></div>`;
+ let h=`<div class="wcs">${card(0,"今日")}${card(1,"明日")}</div><div style="margin-top:.8rem"></div>`;
+ for(let i=2;i<7;i++){const t=new Date(D.time[i]+"T00:00:00");h+=`<div class="wr"><span>${t.getMonth()+1}/${t.getDate()}(${W[t.getDay()]})</span><span>${WC(D.weather_code[i])}</span><span>${r(i)}° / ${Math.round(D.temperature_2m_min[i])}°</span><span>${D.precipitation_probability_max[i]}%</span></div>`}
+ $("#wx").innerHTML=h;$("#wh").textContent=`天気 ${C.place} 現在${Math.round(d.current.temperature_2m)}°${d.dummy?"(ダミー)":""}`}
+/* ===== ごみ出し ===== */
+const gb=d=>{const n=Math.ceil(d.getDate()/7),l=C.garbage.filter(g=>g.dow==d.getDay()&&(!g.nth||g.nth.includes(n))).map(g=>g.name);return l.join("・")||"なし"};
+function drawGb(){const n=new Date();$("#gb").innerHTML=`<h2>ごみ出し</h2><p><span>今日</span>${gb(n)}</p><p><span>明日</span>${gb(addD(n,1))}</p>`}
+/* ===== 為替(Frankfurter) ===== */
+async function loadFx(){try{const j=await(await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=JPY")).json();$("#fxv").textContent=j.rates.JPY.toFixed(2);$("#fxd").textContent="USD/JPY "+j.date.slice(5).replace("-","/")}catch(_){$("#fxv").textContent="155.20";$("#fxd").textContent="USD/JPY ダミー"}}
+/* ===== 地震(P2P地震情報) ===== */
+const SC={10:"1",20:"2",30:"3",40:"4",45:"5弱",50:"5強",55:"6弱",60:"6強",70:"7"};
+function showQ(q){const e=q.earthquake,h=e.hypocenter,t=new Date(e.time.replace(/-/g,"/")),s=SC[e.maxScale]||"不明";
+ const txt=`${p2(t.getHours())}:${p2(t.getMinutes())} ${h.name||"震源調査中"} M${h.magnitude>0?h.magnitude:"-"}`;
+ $("#qbar").textContent=`直近の地震 ${t.getMonth()+1}/${t.getDate()} ${txt} 最大震度${s}`;
+ const on=Date.now()-t<15*6e4&&e.maxScale>=C.quakeMin;
+ $("#qs").textContent="震度"+s;$("#qt").textContent=txt;$("#qo").classList.toggle("on",on)}
+async function loadQ(){try{const a=await(await fetch("https://api.p2pquake.net/v2/history?codes=551&limit=1")).json();if(a[0])showQ(a[0])}catch(_){}}
+const testQ=()=>{const n=new Date(),f=`${n.getFullYear()}/${p2(n.getMonth()+1)}/${p2(n.getDate())} ${p2(n.getHours())}:${p2(n.getMinutes())}:00`;
+ showQ({earthquake:{time:f,maxScale:50,hypocenter:{name:"テスト(能登半島)",magnitude:6.1}}})};
+/* ===== 時計・夜間・表示切替 ===== */
+let lastD=-1,force=false,vi=0;const V=["all","cal","sch","wx"];
+function tick(){const n=new Date(),h=n.getHours(),[a,b]=C.night;
+ $("#time").textContent=p2(h)+":"+p2(n.getMinutes());$("#date").textContent=`${n.getMonth()+1}月${n.getDate()}日 (${W[n.getDay()]})`;
+ document.body.classList.toggle("night",(a>b?h>=a||h<b:h>=a&&h<b)||force);
+ if(n.getDate()!==lastD){lastD=n.getDate();drawSch();drawCal();drawGb()}}
+function go(){document.body.dataset.view=V[vi]}
+addEventListener("keydown",e=>{const k=e.key;
+ if(k>="1"&&k<="4")vi=k-1;else if(k=="ArrowRight")vi=(vi+1)%4;else if(k=="ArrowLeft")vi=(vi+3)%4;
+ else if(/^n$/i.test(k))force=!force;else if(/^q$/i.test(k))testQ();else if(k=="Escape")$("#qo").classList.remove("on");else return;go();tick()});
+addEventListener("click",()=>{vi=(vi+1)%4;go()});
+/* ===== 起動 ===== */
+$("#nws").textContent=C.news.join("　　◆　　");
+tick();setInterval(tick,1e4);
+loadEv();loadWx();loadFx();loadQ();
+setInterval(loadQ,6e4);setInterval(loadEv,6e5);setInterval(loadWx,18e5);setInterval(loadFx,36e5);
+setInterval(()=>location.reload(),216e5);
+</script></body></html>
