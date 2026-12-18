@@ -70,8 +70,8 @@ const C={lat:35.6812,lon:139.7671,place:"東京",
  quakeMin:40,                 // この震度以上で全画面警告(40=震度4,45=5弱,50=5強)
  night:[23,6],                // この時間帯は黒画面(23時〜6時)
  colors:{"家族":"#5fd0b0"},    // カレンダー名ごとの色
- garbage:[{dow:1,name:"燃やすごみ"},{dow:4,name:"燃やすごみ"},{dow:3,nth:[2,4],name:"燃えないごみ"},{dow:2,nth:[1,3],name:"びん・缶"},{dow:5,name:"プラ容器"}],
- news:["【ダミー】ニュース速報はGAS経由のRSSで差し替え予定","【ダミー】ここに最新ニュースの見出しが流れます"]};
+ garbage:[{dow:2,name:"燃やすごみ"},{dow:5,name:"燃やすごみ"},{dow:4,name:"プラスチック"},{dow:6,name:"資源"},{dow:1,every:14,anchor:"2026-12-14",name:"燃やさないごみ"}], // 江東区 地区7。every/anchor=隔週(基準日から14日おき)
+ news:["ニュースを取得中…"]};
 /* ===== ユーティリティ ===== */
 const $=s=>document.querySelector(s),W="日月火水木金土",p2=n=>String(n).padStart(2,"0");
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -111,8 +111,10 @@ async function loadWx(){let d;
  for(let i=2;i<7;i++){const t=new Date(D.time[i]+"T00:00:00");h+=`<div class="wr"><span>${t.getMonth()+1}/${t.getDate()}(${W[t.getDay()]})</span><span>${WC(D.weather_code[i])}</span><span>${r(i)}° / ${Math.round(D.temperature_2m_min[i])}°</span><span>${D.precipitation_probability_max[i]}%</span></div>`}
  $("#wx").innerHTML=h;$("#wh").textContent=`天気 ${C.place} 現在${Math.round(d.current.temperature_2m)}°${d.dummy?"(ダミー)":""}`}
 /* ===== ごみ出し ===== */
-const gb=d=>{const n=Math.ceil(d.getDate()/7),l=C.garbage.filter(g=>g.dow==d.getDay()&&(!g.nth||g.nth.includes(n))).map(g=>g.name);return l.join("・")||"なし"};
-function drawGb(){const n=new Date();$("#gb").innerHTML=`<h2>ごみ出し</h2><p><span>今日</span>${gb(n)}</p><p><span>明日</span>${gb(addD(n,1))}</p>`}
+const gb=d=>{const n=Math.ceil(d.getDate()/7),z=new Date(d.getFullYear(),d.getMonth(),d.getDate()),
+ ok=g=>g.dow==d.getDay()&&(g.every?(((Math.round((z-new Date(g.anchor+"T00:00:00"))/864e5))%g.every)+g.every)%g.every==0:(!g.nth||g.nth.includes(n)));
+ return C.garbage.filter(ok).map(g=>g.name).join("・")||"なし"};
+function drawGb(){const n=new Date();$("#gb").innerHTML=`<h2>ごみ出し(朝8時まで)</h2><p><span>今日</span>${gb(n)}</p><p><span>明日</span>${gb(addD(n,1))}</p>`}
 /* ===== 為替(Frankfurter) ===== */
 async function loadFx(){try{const j=await(await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=JPY")).json();$("#fxv").textContent=j.rates.JPY.toFixed(2);$("#fxd").textContent="USD/JPY "+j.date.slice(5).replace("-","/")}catch(_){$("#fxv").textContent="155.20";$("#fxd").textContent="USD/JPY ダミー"}}
 /* ===== 地震(P2P地震情報) ===== */
@@ -125,6 +127,10 @@ function showQ(q){const e=q.earthquake,h=e.hypocenter,t=new Date(e.time.replace(
 async function loadQ(){try{const a=await(await fetch("https://api.p2pquake.net/v2/history?codes=551&limit=1")).json();if(a[0])showQ(a[0])}catch(_){}}
 const testQ=()=>{const n=new Date(),f=`${n.getFullYear()}/${p2(n.getMonth()+1)}/${p2(n.getDate())} ${p2(n.getHours())}:${p2(n.getMinutes())}:00`;
  showQ({earthquake:{time:f,maxScale:50,hypocenter:{name:"テスト(能登半島)",magnitude:6.1}}})};
+/* ===== ニュース(GAS経由のNHK RSS) ===== */
+async function loadNews(){if(!C.gas)return;
+ try{const a=await(await fetch(C.gas+"?type=news")).json();if(!a.length)throw 0;
+  const t=a.map(x=>x.title).join("　　◆　　"),el=$("#nws");el.textContent=t;el.style.animationDuration=Math.max(60,(t.length+60)*.22)+"s"}catch(_){}}
 /* ===== 時計・夜間・表示切替 ===== */
 let lastD=-1,force=null,vi=0;const V=["all","cal","sch","wx"];
 function tick(){const n=new Date(),h=n.getHours(),[a,b]=C.night;
@@ -137,9 +143,9 @@ addEventListener("keydown",e=>{const k=e.key;
  else if(/^n$/i.test(k))force=!document.body.classList.contains("night");else if(/^q$/i.test(k))testQ();else if(k=="Escape")$("#qo").classList.remove("on");else return;go();tick()});
 addEventListener("click",()=>{if(document.body.classList.contains("night")){force=false;tick();return}vi=(vi+1)%4;go()});
 /* ===== 起動 ===== */
-$("#nws").textContent=C.news.join("　　◆　　");
+$("#nws").textContent=C.gas?"ニュースを取得中…":"ニュース: ?gas= を付けると表示されます";
 tick();setInterval(tick,1e4);
-loadEv();loadWx();loadFx();loadQ();
-setInterval(loadQ,6e4);setInterval(loadEv,6e5);setInterval(loadWx,18e5);setInterval(loadFx,36e5);
+loadEv();loadWx();loadFx();loadQ();loadNews();
+setInterval(loadQ,6e4);setInterval(loadNews,3e5);setInterval(loadEv,6e5);setInterval(loadWx,18e5);setInterval(loadFx,36e5);
 setInterval(()=>location.reload(),216e5);
 </script></body></html>
